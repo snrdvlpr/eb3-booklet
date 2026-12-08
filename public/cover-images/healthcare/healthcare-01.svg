@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <title>Placeholder — Calm Healthcare Tones (generated, not a photograph)</title>
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4FBF2"/>
+      <stop offset="45%" stop-color="#5FC6AE"/>
+      <stop offset="100%" stop-color="#136F5C"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="42"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <circle cx="880" cy="420" r="260" fill="#FFFFFF" opacity="0.4" filter="url(#blur)"/>
+  <g opacity="0.3" fill="#FFFFFF">
+    <rect x="555" y="320" width="90" height="260" rx="20"/>
+    <rect x="455" y="420" width="290" height="90" rx="20"/>
+  </g>
+  <circle cx="200" cy="630" r="220" fill="#0A4538" opacity="0.32" filter="url(#blur)"/>
+  <circle cx="1060" cy="110" r="170" fill="#FFFFFF" opacity="0.22"/>
+  <rect x="0" y="660" width="1200" height="140" fill="#0A4538" opacity="0.28"/>
+</svg>

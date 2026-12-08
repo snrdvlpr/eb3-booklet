@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <title>Placeholder — Vibrant Lifestyle Tones (generated, not a photograph)</title>
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14C2C2"/>
+      <stop offset="45%" stop-color="#3D6FDE"/>
+      <stop offset="100%" stop-color="#7A3FD1"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <circle cx="950" cy="620" r="280" fill="#FFD166" opacity="0.48" filter="url(#blur)"/>
+  <circle cx="180" cy="200" r="240" fill="#FFFFFF" opacity="0.3" filter="url(#blur)"/>
+  <circle cx="620" cy="150" r="150" fill="#2BE7C8" opacity="0.3" filter="url(#blur)"/>
+  <path d="M0 700 Q 300 540 620 650 T 1200 600 L1200 800 L0 800 Z" fill="#0E1E55" opacity="0.26"/>
+  <circle cx="90" cy="720" r="170" fill="#12063A" opacity="0.28"/>
+</svg>

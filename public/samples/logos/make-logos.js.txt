@@ -1,0 +1,108 @@
+// Generates the fictional sample logos (full colour + white) with the lettering
+// converted to outlines, so they render identically in any browser and in the PDF.
+const fs = require("fs");
+const path = require("path");
+const opentype = require("opentype.js");
+
+const OUT = process.argv[2];
+const font = (pkg, file) => opentype.loadSync(path.join(__dirname, "node_modules/@fontsource", pkg, "files", file));
+const F = {
+  inter800: font("inter", "inter-latin-800-normal.woff"),
+  inter700: font("inter", "inter-latin-700-normal.woff"),
+  poppins600: font("poppins", "poppins-latin-600-normal.woff"),
+  fraunces600: font("fraunces", "fraunces-latin-600-normal.woff")
+};
+
+const S = 100; // wordmark font size in viewBox units
+
+function text(f, str, x, baseline, tracking = 0, size = S) {
+  const p = f.getPath(str, x, baseline, size, { letterSpacing: tracking });
+  const box = p.getBoundingBox();
+  return { d: p.toPathData(2), x1: box.x2, top: box.y1, bottom: box.y2 };
+}
+
+// Marks are drawn in a 100x100 box; `c` gives the colour for each part.
+const MARKS = {
+  acme: (c) => `<path fill="${c(0)}" d="M50 6 L94 92 H68 L50 56 L32 92 H6 Z"/><circle fill="${c(1)}" cx="50" cy="80" r="11"/>`,
+  northwind: (c) =>
+    `<path fill="${c(0)}" fill-rule="evenodd" d="M24 0H76A24 24 0 0 1 100 24V76A24 24 0 0 1 76 100H24A24 24 0 0 1 0 76V24A24 24 0 0 1 24 0ZM40 22V40H22V60H40V78H60V60H78V40H60V22Z"/>`,
+  bluepeak: (c) => `<path fill="${c(0)}" d="M0 92 L36 18 L58 62 L70 40 L100 92 Z"/><path fill="${c(1)}" d="M36 18 L47 40 L41 36 L36 42 L31 36 L26 39 Z"/>`,
+  lumen: (c) =>
+    `<circle fill="${c(0)}" cx="50" cy="50" r="24"/><path fill="${c(0)}" fill-rule="evenodd" d="M50 4A46 46 0 1 1 49.99 4ZM50 14A36 36 0 1 0 50.01 14Z"/>`,
+  orchid: (c) =>
+    `<g fill="${c(0)}">` +
+    [0, 120, 240].map((a) => `<ellipse cx="50" cy="30" rx="17" ry="28" transform="rotate(${a} 50 56)"/>`).join("") +
+    `</g><circle fill="${c(1)}" cx="50" cy="56" r="9"/>`,
+  harbor: (c) =>
+    `<path fill="${c(0)}" d="M50 2 L72 34 H62 L80 58 H66 L84 80 H16 L34 58 H20 L38 34 H28 Z"/>` +
+    `<path fill="none" stroke="${c(1)}" stroke-width="8" stroke-linecap="round" d="M8 94 Q29 82 50 94 T92 94"/>`
+};
+
+const LOGOS = [
+  { id: "acme", mark: "acme", markColors: ["#0A73E8", "#5FB3FF"], word: "Acme", font: F.inter800, wordColor: "#0B1F3A", tracking: -0.02 },
+  { id: "northwind", mark: "northwind", markColors: ["#1E7F4F"], word: "Northwind", font: F.inter700, wordColor: "#14352A", tracking: -0.01 },
+  { id: "bluepeak", mark: "bluepeak", markColors: ["#9B1C1C", "#F3C4C4"], word: "BLUEPEAK", font: F.inter800, wordColor: "#9B1C1C", tracking: 0.03 },
+  { id: "lumen", mark: "lumen", markColors: ["#F2C94C"], word: "Lumen", font: F.fraunces600, wordColor: "#3D3415", tracking: 0 },
+  { id: "orchid", mark: "orchid", markColors: ["#6B3FA0", "#F1EAF8"], word: "Orchid", font: F.poppins600, wordColor: "#4A2A78", tracking: 0 },
+  { id: "harbor", mark: "harbor", markColors: ["#2E7D5B", "#3B82C4"], word: "Harbor & Pine", lines: ["Harbor &", "Pine"], font: F.inter700, wordColor: "#13294B", tracking: -0.01 }
+];
+
+function build(logo, white) {
+  const pad = 4;
+  // White versions drop secondary accents (they'd merge into the main
+  // shape), except Harbor & Pine's wave, which is part of the drawing.
+  const colors = (i) => (white ? (i === 1 && logo.mark !== "harbor" ? "none" : "#FFFFFF") : logo.markColors[i] ?? logo.markColors[0]);
+  const mark = MARKS[logo.mark](colors);
+  const wordColor = white ? "#FFFFFF" : logo.wordColor;
+  let body, w, h;
+  if (logo.lines) {
+    // Two-line name beside the mark, the block centred on it.
+    const markSize = 110;
+    const size = 56;
+    const lineGap = size * 1.12;
+    const cap = -text(logo.font, "H", 0, 0, 0, size).top;
+    const blockH = cap + lineGap;
+    const first = markSize / 2 - blockH / 2 + cap;
+    const x = markSize + 24;
+    const ts = logo.lines.map((l, i) => text(logo.font, l, x, first + i * lineGap, logo.tracking, size));
+    w = Math.max(...ts.map((t) => t.x1));
+    h = Math.max(markSize, ...ts.map((t) => t.bottom));
+    body = `<g transform="scale(${markSize / 100})">${mark}</g>` + ts.map((t) => `<path fill="${wordColor}" d="${t.d}"/>`).join("");
+  } else if (logo.stacked) {
+    const markSize = 170;
+    const t0 = text(logo.font, logo.word, 0, 0, logo.tracking);
+    const tw = t0.x1;
+    const baseline = markSize + 26 + -t0.top;
+    const t = text(logo.font, logo.word, 0, baseline, logo.tracking);
+    w = Math.max(tw, markSize);
+    h = t.bottom;
+    body = `<g transform="translate(${(w - markSize) / 2} 0) scale(${markSize / 100})">${mark}</g><path fill="${wordColor}" d="${text(logo.font, logo.word, (w - tw) / 2, baseline, logo.tracking).d}"/>`;
+  } else {
+    const markSize = 96;
+    const t0 = text(logo.font, logo.word, 0, 0, logo.tracking);
+    const capTop = -t0.top;
+    const baseline = markSize / 2 + capTop / 2;
+    const gap = 26;
+    const t = text(logo.font, logo.word, markSize + gap, baseline, logo.tracking);
+    w = t.x1;
+    h = Math.max(markSize, t.bottom);
+    body = `<g transform="scale(${markSize / 100})">${mark}</g><path fill="${wordColor}" d="${t.d}"/>`;
+  }
+  const vbW = Math.ceil(w + 2 * pad);
+  const vbH = Math.ceil(h + 2 * pad);
+  const title = `${logo.word} (fictional sample logo${white ? ", white version" : ""})`;
+  return {
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${vbW * 2}" height="${vbH * 2}" viewBox="${-pad} ${-pad} ${vbW} ${vbH}">\n  <title>${title.replace(/&/g, "&amp;")}</title>\n  ${body}\n</svg>\n`,
+    ratio: vbW / vbH
+  };
+}
+
+const ratios = {};
+for (const logo of LOGOS) {
+  for (const white of [false, true]) {
+    const { svg, ratio } = build(logo, white);
+    fs.writeFileSync(path.join(OUT, `${logo.id}${white ? "-white" : ""}.svg`), svg);
+    ratios[logo.id] = Math.round(ratio * 100) / 100;
+  }
+}
+console.log(JSON.stringify(ratios));

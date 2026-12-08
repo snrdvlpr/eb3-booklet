@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200">
+  <title>Placeholder — Warm People Tones (generated, abstract — not a photograph of people)</title>
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FAE3BE"/>
+      <stop offset="50%" stop-color="#E29A68"/>
+      <stop offset="100%" stop-color="#A5583D"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+  </defs>
+  <rect width="800" height="1200" fill="url(#g)"/>
+  <ellipse cx="400" cy="430" rx="240" ry="270" fill="#6E3C28" opacity="0.38" filter="url(#blur)"/>
+  <circle cx="250" cy="520" r="160" fill="#FFF3E2" opacity="0.42" filter="url(#blur)"/>
+  <circle cx="570" cy="500" r="160" fill="#FFF3E2" opacity="0.42" filter="url(#blur)"/>
+  <circle cx="120" cy="120" r="150" fill="#FFFFFF" opacity="0.2"/>
+  <circle cx="700" cy="1100" r="220" fill="#5A2E1C" opacity="0.3"/>
+  <rect x="0" y="950" width="800" height="250" fill="#4A2416" opacity="0.28"/>
+</svg>

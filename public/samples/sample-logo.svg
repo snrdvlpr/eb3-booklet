@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160">
+  <rect width="320" height="160" fill="none" />
+  <circle cx="60" cy="80" r="46" fill="#0A73E8" />
+  <text x="118" y="72" font-family="Arial, sans-serif" font-size="40" font-weight="700" fill="#0A73E8">Acme</text>
+  <text x="118" y="112" font-family="Arial, sans-serif" font-size="22" font-weight="500" fill="#333333">Enterprises</text>
+</svg>
